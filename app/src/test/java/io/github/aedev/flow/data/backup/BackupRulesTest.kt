@@ -70,6 +70,7 @@ class BackupRulesTest {
             "sync_music_brain_crdt",
             "scrobbling",
             "youtube_identity",
+            "custom_features",
             "flow_prefs",
             "flow_crash_prefs",
             "flow_storage_prefs",
