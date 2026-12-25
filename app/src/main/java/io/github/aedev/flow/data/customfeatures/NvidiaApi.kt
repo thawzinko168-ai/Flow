@@ -47,7 +47,8 @@ class NvidiaApi
             withContext(Dispatchers.IO) {
                 try {
                     val request =
-                        Request.Builder()
+                        Request
+                            .Builder()
                             .url("$BASE_URL/models")
                             .header("Authorization", "Bearer $apiKey")
                             .build()
@@ -85,7 +86,8 @@ class NvidiaApi
         ): DefinitionResult =
             withContext(Dispatchers.IO) {
                 val request =
-                    Request.Builder()
+                    Request
+                        .Builder()
                         .url("$BASE_URL/chat/completions")
                         .header("Authorization", "Bearer $apiKey")
                         .post(buildRequestBody(word, sentence, model).toRequestBody(JSON_MEDIA.toMediaType()))
@@ -208,15 +210,28 @@ data class NvidiaModel(
 
 /** The outcomes of a definition request; every branch is a distinct, honest result. */
 sealed interface DefinitionResult {
-    data class Success(val text: String) : DefinitionResult
+    data class Success(
+        val text: String,
+    ) : DefinitionResult
 
-    data class Unauthorized(val detail: String?) : DefinitionResult
+    data class Unauthorized(
+        val detail: String?,
+    ) : DefinitionResult
 
-    data class ModelNotFound(val model: String) : DefinitionResult
+    data class ModelNotFound(
+        val model: String,
+    ) : DefinitionResult
 
-    data class EmptyContent(val finishReason: String?) : DefinitionResult
+    data class EmptyContent(
+        val finishReason: String?,
+    ) : DefinitionResult
 
-    data class HttpError(val code: Int, val detail: String?) : DefinitionResult
+    data class HttpError(
+        val code: Int,
+        val detail: String?,
+    ) : DefinitionResult
 
-    data class NetworkError(val message: String) : DefinitionResult
+    data class NetworkError(
+        val message: String,
+    ) : DefinitionResult
 }

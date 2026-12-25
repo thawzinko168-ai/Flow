@@ -39,7 +39,8 @@ class NvidiaApiTest {
         body: String,
     ): Response {
         val request = Request.Builder().url("https://integrate.api.nvidia.com/v1/chat/completions").build()
-        return Response.Builder()
+        return Response
+            .Builder()
             .request(request)
             .protocol(Protocol.HTTP_1_1)
             .code(code)
@@ -175,10 +176,11 @@ class NvidiaApiTest {
                 captured += firstArg()
                 call
             }
-            every { call.execute() } returns response(
-                200,
-                """{"choices":[{"message":{"content":"ok"},"finish_reason":"stop"}]}""",
-            )
+            every { call.execute() } returns
+                response(
+                    200,
+                    """{"choices":[{"message":{"content":"ok"},"finish_reason":"stop"}]}""",
+                )
 
             api.defineWord("are", "I am well.", "nvidia/nemotron-3.5-lightning-30b-a3b", "test-key")
 
@@ -186,6 +188,8 @@ class NvidiaApiTest {
             assertThat(body).contains("\"max_tokens\":1000")
             assertThat(body).contains("\"model\":\"nvidia/nemotron-3.5-lightning-30b-a3b\"")
             assertThat(body)
-                .contains("""You are a dictionary. Define the word \"are\" as it is used in the sentence: \"I am well.\". If no sentence is given, define the word on its own. Reply with a single short definition (1-2 sentences, plain text, no preamble, no markdown).""")
+                .contains(
+                    """You are a dictionary. Define the word \"are\" as it is used in the sentence: \"I am well.\". If no sentence is given, define the word on its own. Reply with a single short definition (1-2 sentences, plain text, no preamble, no markdown).""",
+                )
         }
 }
