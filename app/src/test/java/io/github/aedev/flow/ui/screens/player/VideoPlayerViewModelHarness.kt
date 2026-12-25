@@ -21,6 +21,8 @@ import io.github.aedev.flow.data.repository.LiveChatRepository
 import io.github.aedev.flow.data.repository.SponsorBlockRepository
 import io.github.aedev.flow.data.repository.YouTubeRepository
 import io.github.aedev.flow.data.transcript.TranscriptRepository
+import io.github.aedev.flow.data.transcript.live.FollowController
+import io.github.aedev.flow.data.transcript.live.LiveTranscriptionEngine
 import io.github.aedev.flow.data.video.AutoDownloadTrigger
 import io.github.aedev.flow.data.video.OfflineSubtitleStore
 import io.github.aedev.flow.data.video.VideoDownloadManager
@@ -236,6 +238,8 @@ internal class VideoPlayerViewModelHarness(
             resetYouTubeSession = mockk(relaxed = true),
             feedback = mockk(relaxed = true),
             externalPlayer = mockk(relaxed = true),
+            liveTranscriptionEngine = LiveTranscriptionEngine(FollowController()),
+            customFeaturesStore = mockk { every { transcriptionEnabled } returns flowOf(false) },
             networkDispatcher = testDispatcher,
             ioDispatcher = testDispatcher,
         )
