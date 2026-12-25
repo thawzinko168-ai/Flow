@@ -126,8 +126,7 @@ private fun TranscriptionRow(
                     .clip(TimestampShape)
                     .background(
                         if (isActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
-                    )
-                    .padding(horizontal = TimestampHorizontalPadding, vertical = TimestampVerticalPadding),
+                    ).padding(horizontal = TimestampHorizontalPadding, vertical = TimestampVerticalPadding),
         ) {
             Text(
                 text = label,

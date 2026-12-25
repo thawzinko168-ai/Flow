@@ -12,8 +12,7 @@ class LiveTranscriptionEngineTest {
             TranscriptCue(3_500L, "Third"),
         )
 
-    private fun engine(follow: FollowController = FollowController()): LiveTranscriptionEngine =
-        LiveTranscriptionEngine(follow)
+    private fun engine(follow: FollowController = FollowController()): LiveTranscriptionEngine = LiveTranscriptionEngine(follow)
 
     @Test
     fun `onVideoChanged sets videoId and clears state`() {

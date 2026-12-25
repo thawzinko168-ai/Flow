@@ -66,8 +66,7 @@ fun LiveTranscriptionOverlay(
                             end = SideInset,
                             top = ScrimTopPadding,
                             bottom = BottomPadding,
-                        )
-                        .shadow(elevation = TextShadow),
+                        ).shadow(elevation = TextShadow),
             )
         }
     }

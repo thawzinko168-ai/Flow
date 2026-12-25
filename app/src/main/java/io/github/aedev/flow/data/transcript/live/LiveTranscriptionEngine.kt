@@ -60,22 +60,24 @@ class LiveTranscriptionEngine
             if (current.videoId != videoId) return
             if (cues.isEmpty()) {
                 cueIndex = null
-                _state.value = current.copy(
-                    cues = emptyList(),
-                    activeCue = null,
-                    activeIndex = -1,
-                    error = LiveTranscriptionError.NoCaptions,
-                )
+                _state.value =
+                    current.copy(
+                        cues = emptyList(),
+                        activeCue = null,
+                        activeIndex = -1,
+                        error = LiveTranscriptionError.NoCaptions,
+                    )
                 return
             }
             val sorted = cues.sortedBy { it.startMs }
             cueIndex = TranscriptCueIndex(sorted)
-            _state.value = current.copy(
-                cues = sorted,
-                activeCue = null,
-                activeIndex = -1,
-                error = null,
-            )
+            _state.value =
+                current.copy(
+                    cues = sorted,
+                    activeCue = null,
+                    activeIndex = -1,
+                    error = null,
+                )
         }
 
         fun onError(
@@ -92,10 +94,11 @@ class LiveTranscriptionEngine
             if (!current.enabled || current.cues.isEmpty()) return
             val index = cueIndex?.indexAt(positionMs) ?: return
             if (index == current.activeIndex) return
-            _state.value = current.copy(
-                activeIndex = index,
-                activeCue = if (index >= 0) current.cues[index] else null,
-            )
+            _state.value =
+                current.copy(
+                    activeIndex = index,
+                    activeCue = if (index >= 0) current.cues[index] else null,
+                )
             follow.onActiveCue(index)
         }
 
