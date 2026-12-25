@@ -1,0 +1,69 @@
+name: Format Fix
+
+# One-shot style bot: runs spotlessApply and commits back ONLY the Custom Features
+# phase-1 files, so the branch converges to ktlint without hand-guessing violations.
+# Deliberately stages no other path: an upstream file (WatchRelatedResultsTest.kt)
+# can oscillate under spotless and must never be committed half-formatted.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: format-fix
+  cancel-in-progress: false
+
+jobs:
+  format:
+    name: spotlessApply + commit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Use CI Gradle properties
+        run: mkdir -p ~/.gradle && cp .github/ci-gradle.properties ~/.gradle/gradle.properties
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Apply spotless formatting
+        # Fault-tolerant on purpose: an upstream file can make spotless oscillate
+        # and fail the task even though our files formatted fine. The commit step
+        # only stages what actually changed, and no-ops when nothing did.
+        continue-on-error: true
+        run: >
+          ./gradlew spotlessApply
+          --build-cache --stacktrace
+          -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g"
+
+      - name: Commit our files only
+        run: |
+          set -euo pipefail
+          git config user.name "flow-format-bot"
+          git config user.email "flow-format-bot@users.noreply.github.com"
+          git add \
+            app/src/main/java/io/github/aedev/flow/data/customfeatures \
+            app/src/test/java/io/github/aedev/flow/data/customfeatures \
+            app/src/main/java/io/github/aedev/flow/ui/screens/settings/customfeatures \
+            app/src/main/java/io/github/aedev/flow/ui/screens/settings/index/CustomFeaturesIndex.kt
+          if git diff --cached --quiet; then
+            echo "Nothing to format - all files already clean."
+            exit 0
+          fi
+          git commit -m "style: spotlessApply on Custom Features phase-1 files"
+          git push
