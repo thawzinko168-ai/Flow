@@ -6,6 +6,9 @@ name: Format Fix
 # can oscillate under spotless and must never be committed half-formatted.
 # Summoned by a plain push to this file for the integrated custom-features v1 batch
 # (EOF newlines + chain-wrapping via spotlessApply), 2026-12-25.
+# Re-summoned: clearing the property-naming lints let spotless report the ktlint_official
+# format rules (chain-wrap, when-braces, EOF newline) that were latent in the transcription
+# composables; spotlessApply is the only reliable fixer for the EOF newlines.
 on:
   workflow_dispatch:
   # Fires when THIS file changes on a feature branch, so the manager can summon the
