@@ -50,7 +50,15 @@ jobs:
           --build-cache --stacktrace
 
       - name: Compile Kotlin (github debug variant, main + unit tests)
-        run: >
-          ./gradlew :app:compileGithubDebugKotlin :app:compileGithubDebugUnitTestKotlin
-          --build-cache --stacktrace
-          -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g"
+        # Retried once after 60s: Maven Central intermittently answers 429 (Too Many
+        # Requests) to cloud CI IPs on dependency fetches - observed 2026-12-25 on
+        # quackjs, which killed a run 26s in before any code was compiled. A transient
+        # infra blip deserves a second chance before it reddens the gate.
+        run: |
+          GRADLE_CMD=(./gradlew :app:compileGithubDebugKotlin :app:compileGithubDebugUnitTestKotlin
+            --build-cache --stacktrace "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g")
+          if ! "${GRADLE_CMD[@]}"; then
+            echo "::warning::First compile attempt failed - retrying after 60s (transient dependency resolution?)"
+            sleep 60
+            "${GRADLE_CMD[@]}"
+          fi
