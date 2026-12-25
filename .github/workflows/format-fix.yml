@@ -6,6 +6,14 @@ name: Format Fix
 # can oscillate under spotless and must never be committed half-formatted.
 on:
   workflow_dispatch:
+  # Fires when THIS file changes on a feature branch, so the manager can summon the
+  # bot with a plain push (workflow_dispatch needs the file on the default branch,
+  # which we refuse to touch). The bot's own commits never match this path filter,
+  # so there is no re-trigger loop.
+  push:
+    branches: ["feature/**"]
+    paths:
+      - ".github/workflows/format-fix.yml"
 
 permissions:
   contents: write
