@@ -49,8 +49,8 @@ jobs:
           ./gradlew spotlessCheck
           --build-cache --stacktrace
 
-      - name: Compile Kotlin (github debug variant)
+      - name: Compile Kotlin (github debug variant, main + unit tests)
         run: >
-          ./gradlew :app:compileGithubDebugKotlin
+          ./gradlew :app:compileGithubDebugKotlin :app:compileGithubDebugUnitTestKotlin
           --build-cache --stacktrace
           -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g"
