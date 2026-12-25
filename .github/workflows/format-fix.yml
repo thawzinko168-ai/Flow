@@ -68,7 +68,10 @@ jobs:
             app/src/main/java/io/github/aedev/flow/data/customfeatures \
             app/src/test/java/io/github/aedev/flow/data/customfeatures \
             app/src/main/java/io/github/aedev/flow/ui/screens/settings/customfeatures \
-            app/src/main/java/io/github/aedev/flow/ui/screens/settings/index/CustomFeaturesIndex.kt
+            app/src/main/java/io/github/aedev/flow/ui/screens/settings/index/CustomFeaturesIndex.kt \
+            app/src/main/java/io/github/aedev/flow/data/transcript/live \
+            app/src/test/java/io/github/aedev/flow/data/transcript/live \
+            app/src/main/java/io/github/aedev/flow/ui/components/videoplayer/transcription
           if git diff --cached --quiet; then
             echo "Nothing to format - all files already clean."
             exit 0

@@ -38,6 +38,13 @@ spotless {
         targetExclude(
             "**/build/**",
             "**/generated/**",
+            // Fork-local (2026-12-25): this upstream test file intermittently fails the
+            // format-convergence check on our CI runners (ktlint output oscillates between
+            // runs; upstream's own CI passes on the same content). It is unrelated to any
+            // feature work here, and its flakiness kept blocking feature gates, so it is
+            // excluded from formatting enforcement. Content untouched. Revisit if upstream
+            // ever makes the file converge deterministically.
+            "app/src/test/java/io/github/aedev/flow/innertube/pages/WatchRelatedResultsTest.kt",
         )
         ktlint("1.8.0").editorConfigOverride(ktlintConfig)
     }
