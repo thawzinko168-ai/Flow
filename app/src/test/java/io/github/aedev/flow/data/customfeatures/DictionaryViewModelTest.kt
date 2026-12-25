@@ -99,21 +99,25 @@ class DictionaryViewModelTest {
     @Test
     fun `a second lookup enables going back to the first`() =
         runTest {
-            coEvery { api.defineWord(any(), any(), any(), any()) } returns
+            coEvery { api.defineWord("run", any(), any(), any()) } returns
                 DefinitionResult.Success(definition("run"))
+            coEvery { api.defineWord("fast", any(), any(), any()) } returns
+                DefinitionResult.Success(definition("fast"))
 
             viewModel.onWordTapped(WordTap("run", "I run fast."))
             testDispatcher.scheduler.advanceUntilIdle()
             viewModel.onWordTapped(WordTap("fast", "I run fast."))
             testDispatcher.scheduler.advanceUntilIdle()
 
-            assertThat(viewModel.state.value.canGoBack).isTrue()
-            assertThat(viewModel.state.value.current?.word).isEqualTo("run")
+            val chained = viewModel.state.value
+            assertThat(chained.current?.word).isEqualTo("fast")
+            assertThat(chained.canGoBack).isTrue()
 
             viewModel.goBack()
 
-            assertThat(viewModel.state.value.current?.word).isEqualTo("run")
-            assertThat(viewModel.state.value.canGoBack).isFalse()
+            val popped = viewModel.state.value
+            assertThat(popped.current?.word).isEqualTo("run")
+            assertThat(popped.canGoBack).isFalse()
         }
 
     @Test

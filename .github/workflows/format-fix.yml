@@ -4,6 +4,8 @@ name: Format Fix
 # phase-1 files, so the branch converges to ktlint without hand-guessing violations.
 # Deliberately stages no other path: an upstream file (WatchRelatedResultsTest.kt)
 # can oscillate under spotless and must never be committed half-formatted.
+# Summoned by a plain push to this file for the integrated custom-features v1 batch
+# (EOF newlines + chain-wrapping via spotlessApply), 2026-12-25.
 on:
   workflow_dispatch:
   # Fires when THIS file changes on a feature branch, so the manager can summon the

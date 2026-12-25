@@ -107,5 +107,4 @@ class DictionaryViewModel
 private val SURROUNDING_PUNCTUATION = Regex("^[\\p{P}]+|[\\p{P}]+$")
 
 /** Strips whitespace and any sentence punctuation wrapped around a tapped word. */
-private fun String.normalizedWord(): String =
-    trim().replace(SURROUNDING_PUNCTUATION, "")
+private fun String.normalizedWord(): String = trim().replace(SURROUNDING_PUNCTUATION, "")
