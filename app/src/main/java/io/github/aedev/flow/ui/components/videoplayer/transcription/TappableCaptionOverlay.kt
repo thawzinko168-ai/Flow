@@ -70,7 +70,7 @@ fun TappableCaptionOverlay(
             if (atTop) {
                 0f
             } else {
-                bottomPadding.coerceIn(0f, (area.height - style.fontSize * LinesKeptInView).coerceAtLeast(0f))
+                bottomPadding.coerceIn(0f, (area.height - style.fontSize * LINES_KEPT_IN_VIEW).coerceAtLeast(0f))
             }
         Box(
             modifier =
@@ -170,7 +170,7 @@ private fun wordAnnotation(words: List<String>): AnnotatedString =
     buildAnnotatedString {
         words.forEachIndexed { index, word ->
             if (index > 0) append(" ")
-            pushStringAnnotation(WordAnnotationTag, index.toString())
+            pushStringAnnotation(WORD_ANNOTATION_TAG, index.toString())
             append(word)
             pop()
         }
@@ -183,7 +183,7 @@ private fun tappedWord(
     offset: Int,
 ): String? {
     val index =
-        annotation.getStringAnnotations(WordAnnotationTag, offset, offset)
+        annotation.getStringAnnotations(WORD_ANNOTATION_TAG, offset, offset)
             .firstOrNull()
             ?.item
             ?.toIntOrNull()
@@ -192,10 +192,10 @@ private fun tappedWord(
     return word.ifBlank { null }
 }
 
-private const val WordAnnotationTag = "WORD"
+private const val WORD_ANNOTATION_TAG = "WORD"
 
 /** Room for two caption lines, the built-in overlay's guard against captions leaving the picture. */
-private const val LinesKeptInView = 2.5f
+private const val LINES_KEPT_IN_VIEW = 2.5f
 
 private val CaptionShadowElevation = 4.dp
 

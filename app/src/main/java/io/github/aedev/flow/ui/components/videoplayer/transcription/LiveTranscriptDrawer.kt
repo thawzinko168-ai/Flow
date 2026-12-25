@@ -372,7 +372,7 @@ private fun wordAnnotation(words: List<String>): AnnotatedString =
     buildAnnotatedString {
         words.forEachIndexed { index, word ->
             if (index > 0) append(" ")
-            pushStringAnnotation(WordAnnotationTag, index.toString())
+            pushStringAnnotation(WORD_ANNOTATION_TAG, index.toString())
             append(word)
             pop()
         }
@@ -385,7 +385,7 @@ private fun tappedWord(
     offset: Int,
 ): String? {
     val index =
-        annotation.getStringAnnotations(WordAnnotationTag, offset, offset)
+        annotation.getStringAnnotations(WORD_ANNOTATION_TAG, offset, offset)
             .firstOrNull()
             ?.item
             ?.toIntOrNull()
@@ -394,7 +394,7 @@ private fun tappedWord(
     return word.ifBlank { null }
 }
 
-private const val WordAnnotationTag = "WORD"
+private const val WORD_ANNOTATION_TAG = "WORD"
 
 private val DrawerShape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
 

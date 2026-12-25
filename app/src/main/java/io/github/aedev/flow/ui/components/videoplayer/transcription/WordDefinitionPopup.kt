@@ -278,7 +278,7 @@ private fun sentenceAnnotation(
         val highlighted = highlightWord.trimmedWord().lowercase()
         words.forEachIndexed { index, word ->
             if (index > 0) append(" ")
-            pushStringAnnotation(WordAnnotationTag, index.toString())
+            pushStringAnnotation(WORD_ANNOTATION_TAG, index.toString())
             if (highlighted.isNotEmpty() && word.trimmedWord().lowercase() == highlighted) {
                 pushStyle(SpanStyle(color = highlightColor, fontWeight = FontWeight.Bold))
                 append(word)
@@ -297,7 +297,7 @@ private fun tappedWord(
     offset: Int,
 ): String? {
     val index =
-        annotation.getStringAnnotations(WordAnnotationTag, offset, offset)
+        annotation.getStringAnnotations(WORD_ANNOTATION_TAG, offset, offset)
             .firstOrNull()
             ?.item
             ?.toIntOrNull()
@@ -309,7 +309,7 @@ private fun tappedWord(
 /** The word without the punctuation glued to it, for comparing against the defined word. */
 private fun String.trimmedWord(): String = trim(*PunctuationChars)
 
-private const val WordAnnotationTag = "WORD"
+private const val WORD_ANNOTATION_TAG = "WORD"
 
 private val CardMaxWidth = 360.dp
 
