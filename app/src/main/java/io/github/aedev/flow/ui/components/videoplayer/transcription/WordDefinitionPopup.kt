@@ -69,6 +69,10 @@ fun WordDefinitionPopup(
 
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         var offset by remember { mutableStateOf(Offset.Zero) }
+        // maxWidth/maxHeight belong to BoxWithConstraintsScope; the offset lambda below has a
+        // Density receiver, so capture the bounds as locals the lambda can close over.
+        val leashWidth = maxWidth.value
+        val leashHeight = maxHeight.value
         Box(
             modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center,
@@ -80,8 +84,8 @@ fun WordDefinitionPopup(
                             // Loose leash: the card's centre stays over the player, so it can never
                             // be dragged out of reach of its own buttons.
                             IntOffset(
-                                offset.x.coerceIn(-maxWidth.value / 2f, maxWidth.value / 2f).toInt(),
-                                offset.y.coerceIn(-maxHeight.value / 2f, maxHeight.value / 2f).toInt(),
+                                offset.x.coerceIn(-leashWidth / 2f, leashWidth / 2f).toInt(),
+                                offset.y.coerceIn(-leashHeight / 2f, leashHeight / 2f).toInt(),
                             )
                         }.pointerInput(Unit) {
                             detectDragGestures { change, dragAmount ->

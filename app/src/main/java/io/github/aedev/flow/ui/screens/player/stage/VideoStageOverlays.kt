@@ -195,7 +195,7 @@ internal fun BoxScope.VideoStageOverlays(
     // outside the pinch transform.
     val liveTranscription by playerViewModel.liveTranscriptionEngine.state.collectAsStateWithLifecycle()
     val liveTranscriptionEnabled by playerViewModel.transcriptionEnabled.collectAsStateWithLifecycle()
-    val dictionaryViewModel: DictionaryViewModel = hiltViewModel(session.activity)
+    val dictionaryViewModel: DictionaryViewModel = hiltViewModel<DictionaryViewModel>(session.activity)
     val dictionaryState by dictionaryViewModel.state.collectAsStateWithLifecycle()
     if (liveTranscriptionEnabled) {
         val subtitleStyle = screenState.subtitleStyle

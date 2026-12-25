@@ -29,7 +29,7 @@ class DictionaryViewModel
         @ApplicationContext private val context: Context,
         private val api: NvidiaApi,
         private val store: CustomFeaturesStore,
-    ) {
+    ) : ViewModel() {
         private data class Entry(
             val tap: WordTap,
             val definition: WordDefinition,
