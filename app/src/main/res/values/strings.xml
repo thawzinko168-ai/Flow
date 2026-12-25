@@ -6059,4 +6059,18 @@
     <string name="search_instead_for">Search instead for %1$s</string>
     <string name="search_did_you_mean">Did you mean %1$s</string>
     <string name="search_age_check_music_results">YouTube asks to sign in for this search. Showing results from YouTube Music.</string>
+    <string name="settings_custom_features_title">Custom Features</string>
+    <string name="settings_custom_features_summary">NVIDIA AI dictionary and live transcription</string>
+    <string name="custom_features_ai_title">AI Dictionary</string>
+    <string name="custom_features_player_title">Player</string>
+    <string name="custom_features_api_key_title">NVIDIA API key</string>
+    <string name="custom_features_api_key_summary">Your own key (BYOK). Stored on this device only, never backed up.</string>
+    <string name="custom_features_model_title">Model</string>
+    <string name="custom_features_refresh_models">Refresh models</string>
+    <string name="custom_features_refreshing">Refreshing…</string>
+    <string name="custom_features_models_none">No models loaded — add a key and refresh</string>
+    <string name="custom_features_key_missing">Add an NVIDIA API key first</string>
+    <string name="custom_features_transcription_title">Live transcription</string>
+    <string name="custom_features_transcription_summary">Show a synced transcription while videos play (feature lands in a later update)</string>
+    <string name="custom_features_saved">Saved</string>
 </resources>

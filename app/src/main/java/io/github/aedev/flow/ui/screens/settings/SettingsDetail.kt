@@ -17,6 +17,7 @@ import io.github.aedev.flow.ui.screens.settings.backup.BackupScreen
 import io.github.aedev.flow.ui.screens.settings.content.ContentSettingsScreen
 import io.github.aedev.flow.ui.screens.settings.content.LibrarySettingsScreen
 import io.github.aedev.flow.ui.screens.settings.content.MusicHomeSettingsScreen
+import io.github.aedev.flow.ui.screens.settings.customfeatures.CustomFeaturesScreen
 import io.github.aedev.flow.ui.screens.settings.diagnostics.DiagnosticsScreen
 import io.github.aedev.flow.ui.screens.settings.discord.DiscordCustomizeScreen
 import io.github.aedev.flow.ui.screens.settings.downloads.ChannelAutoDownloadScreen
@@ -208,6 +209,10 @@ internal fun SettingsDetail(
 
         SettingsDestination.SECURITY -> {
             SecurityScreen(onBack = onBack, highlight = target.highlight)
+        }
+
+        SettingsDestination.CUSTOM_FEATURES -> {
+            CustomFeaturesScreen(onBack = onBack, highlight = target.highlight)
         }
 
         SettingsDestination.WIDGETS -> {
