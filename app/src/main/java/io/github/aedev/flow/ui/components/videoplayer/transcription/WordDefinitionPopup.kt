@@ -252,9 +252,10 @@ private fun SentenceSection(
     onWordTapped: (WordTap) -> Unit,
 ) {
     val words = remember(sentence) { sentence.split(" ") }
+    val highlightColor = MaterialTheme.colorScheme.primary
     val annotation =
-        remember(words, highlightWord) {
-            sentenceAnnotation(words, highlightWord, MaterialTheme.colorScheme.primary)
+        remember(words, highlightWord, highlightColor) {
+            sentenceAnnotation(words, highlightWord, highlightColor)
         }
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(
@@ -265,8 +266,9 @@ private fun SentenceSection(
         ClickableText(
             text = annotation,
             onClick = { offset ->
-                val word = tappedWord(annotation, words, offset) ?: return@onClick
-                onWordTapped(WordTap(word = word, sentence = sentence))
+                tappedWord(annotation, words, offset)?.let { word ->
+                    onWordTapped(WordTap(word = word, sentence = sentence))
+                }
             },
             style =
                 MaterialTheme.typography.bodyLarge.copy(

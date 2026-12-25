@@ -135,8 +135,9 @@ private fun CaptionText(
         ClickableText(
             text = annotation,
             onClick = { offset ->
-                val word = tappedWord(annotation, words, offset) ?: return@onClick
-                onWordTapped(WordTap(word = word, sentence = text))
+                tappedWord(annotation, words, offset)?.let { word ->
+                    onWordTapped(WordTap(word = word, sentence = text))
+                }
             },
             style =
                 MaterialTheme.typography.bodyLarge.copy(
@@ -156,7 +157,7 @@ private fun CaptionText(
  */
 @Composable
 private fun rememberCaptionFontFamily(font: SubtitleFont): FontFamily {
-    val appFamily = MaterialTheme.typography.bodyLarge.fontFamily
+    val appFamily = MaterialTheme.typography.bodyLarge.fontFamily ?: FontFamily.Default
     val imported = if (font == SubtitleFont.IMPORTED) rememberImportedFont()?.family else null
     return when (font) {
         SubtitleFont.APP -> appFamily

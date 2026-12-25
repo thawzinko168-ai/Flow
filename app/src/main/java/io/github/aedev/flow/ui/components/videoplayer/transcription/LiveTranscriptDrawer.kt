@@ -119,25 +119,27 @@ fun LiveTranscriptDrawer(
             tonalElevation = 3.dp,
             shadowElevation = 8.dp,
         ) {
-            HandleStrip(
-                expanded = expanded,
-                activeLine = state.activeCue?.text?.takeIf { it.isNotBlank() } ?: stringResource(R.string.transcript),
-                onToggle = { expanded = !expanded },
-                onDrag = { dragUp ->
-                    expanded = dragUp
-                },
-            )
-            if (expanded) {
-                HeaderRow(onCollapse = { expanded = false })
-                if (!following) {
-                    SyncPill(onResume = { following = true })
-                }
-                DrawerBody(
-                    state = state,
-                    listState = listState,
-                    onWordTapped = onWordTapped,
-                    modifier = Modifier.weight(1f),
+            Column(modifier = Modifier.fillMaxSize()) {
+                HandleStrip(
+                    expanded = expanded,
+                    activeLine = state.activeCue?.text?.takeIf { it.isNotBlank() } ?: stringResource(R.string.transcript),
+                    onToggle = { expanded = !expanded },
+                    onDrag = { dragUp ->
+                        expanded = dragUp
+                    },
                 )
+                if (expanded) {
+                    HeaderRow(onCollapse = { expanded = false })
+                    if (!following) {
+                        SyncPill(onResume = { following = true })
+                    }
+                    DrawerBody(
+                        state = state,
+                        listState = listState,
+                        onWordTapped = onWordTapped,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
             }
         }
     }
@@ -346,8 +348,9 @@ private fun TranscriptCueRow(
         ClickableText(
             text = annotation,
             onClick = { offset ->
-                val word = tappedWord(annotation, words, offset) ?: return@onClick
-                onWordTapped(WordTap(word = word, sentence = cue.text))
+                tappedWord(annotation, words, offset)?.let { word ->
+                    onWordTapped(WordTap(word = word, sentence = cue.text))
+                }
             },
             style =
                 MaterialTheme.typography.bodyLarge.copy(
