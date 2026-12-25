@@ -6071,8 +6071,19 @@
     <string name="custom_features_models_none">No models loaded — add a key and refresh</string>
     <string name="custom_features_key_missing">Add an NVIDIA API key first</string>
     <string name="custom_features_transcription_title">Live transcription</string>
-    <string name="custom_features_transcription_summary">Show a synced transcription while videos play (feature lands in a later update)</string>
+    <string name="custom_features_transcription_summary">Show synced captions and an interactive transcript while videos play</string>
     <string name="custom_features_saved">Saved</string>
     <string name="transcription_no_captions">No captions are available for this video</string>
     <string name="transcription_load_failed">Couldn\'t load the transcription</string>
+    <string name="dictionary_frequency">Frequency</string>
+    <string name="dictionary_part_of_speech">Part of speech</string>
+    <string name="dictionary_word_meaning">Meaning</string>
+    <string name="dictionary_sentence_meaning">Sentence meaning</string>
+    <string name="dictionary_sentence">Sentence</string>
+    <string name="dictionary_close">Close</string>
+    <string name="dictionary_back">Back to previous word</string>
+    <string name="dictionary_loading">Looking up…</string>
+    <string name="dictionary_no_key">Add your NVIDIA key in Settings → Custom Features</string>
+    <string name="dictionary_error">Couldn\'t look that up</string>
+    <string name="dictionary_tap_word_hint">Tap any word for its meaning</string>
 </resources>

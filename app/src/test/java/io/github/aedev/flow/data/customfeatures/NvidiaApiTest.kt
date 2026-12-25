@@ -81,18 +81,39 @@ class NvidiaApiTest {
         }
 
     @Test
-    fun `defineWord returns Success for a 200 with content`() =
+    fun `defineWord returns Success with a structured definition for JSON content`() =
         runTest {
             stubReply(
                 200,
-                """{"id":"chatcmpl-1","object":"chat.completion","created":123,"model":"nvidia/nemotron-3.5-lightning-30b-a3b","choices":[{"message":{"role":"assistant","content":"Is the present indicative form used for both.","reasoning_content":"thinking","refusal":null},"finish_reason":"stop"}],"usage":{"total_tokens":396}}""",
+                """{"choices":[{"message":{"content":"{\"word\":\"are\",\"frequency\":\"very common\",\"partOfSpeech\":\"verb\",\"wordMeaning\":\"the present indicative of be\",\"sentenceMeaning\":\"you exist\"}"},"finish_reason":"stop"}]}""",
             )
 
             val result = api.defineWord("are", null, "nvidia/nemotron-3.5-lightning-30b-a3b", "test-key")
 
             assertThat(result).isEqualTo(
-                DefinitionResult.Success("Is the present indicative form used for both."),
+                DefinitionResult.Success(
+                    WordDefinition(
+                        word = "are",
+                        frequency = "very common",
+                        partOfSpeech = "verb",
+                        wordMeaning = "the present indicative of be",
+                        sentenceMeaning = "you exist",
+                    ),
+                ),
             )
+        }
+
+    @Test
+    fun `defineWord returns MalformedResponse when the content is not dictionary JSON`() =
+        runTest {
+            stubReply(
+                200,
+                """{"choices":[{"message":{"content":"Sorry, I can't do that."},"finish_reason":"stop"}]}""",
+            )
+
+            val result = api.defineWord("are", null, "nvidia/nemotron-3.5-lightning-30b-a3b", "test-key")
+
+            assertThat(result).isInstanceOf(DefinitionResult.MalformedResponse::class.java)
         }
 
     @Test
@@ -169,7 +190,7 @@ class NvidiaApiTest {
         }
 
     @Test
-    fun `defineWord sends the fixed prompt and max token budget`() =
+    fun `defineWord sends the JSON dictionary prompt and max token budget`() =
         runTest {
             val captured = mutableListOf<Request>()
             every { httpClient.newCall(any<Request>()) } answers {
@@ -187,9 +208,8 @@ class NvidiaApiTest {
             val body = requestBodyOf(captured.single())
             assertThat(body).contains("\"max_tokens\":1000")
             assertThat(body).contains("\"model\":\"nvidia/nemotron-3.5-lightning-30b-a3b\"")
-            assertThat(body)
-                .contains(
-                    """You are a dictionary. Define the word \"are\" as it is used in the sentence: \"I am well.\". If no sentence is given, define the word on its own. Reply with a single short definition (1-2 sentences, plain text, no preamble, no markdown).""",
-                )
+            assertThat(body).contains("respond with ONLY a valid JSON object")
+            assertThat(body).contains("partOfSpeech")
+            assertThat(body).contains("sentenceMeaning")
         }
 }

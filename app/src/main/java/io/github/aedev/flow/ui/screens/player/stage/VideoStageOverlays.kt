@@ -33,17 +33,22 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.aedev.flow.R
+import io.github.aedev.flow.data.customfeatures.DictionaryViewModel
 import io.github.aedev.flow.ui.components.videoplayer.UpcomingVideoOverlay
 import io.github.aedev.flow.ui.components.videoplayer.overlay.PaidPromotionChip
 import io.github.aedev.flow.ui.components.videoplayer.overlay.PlayerGestureOverlays
 import io.github.aedev.flow.ui.components.videoplayer.overlay.cutoutTopInset
-import io.github.aedev.flow.ui.components.videoplayer.transcription.LiveTranscriptionOverlay
+import io.github.aedev.flow.ui.components.videoplayer.transcription.LiveTranscriptDrawer
+import io.github.aedev.flow.ui.components.videoplayer.transcription.TappableCaptionOverlay
+import io.github.aedev.flow.ui.components.videoplayer.transcription.WordDefinitionPopup
 import io.github.aedev.flow.ui.theme.PlayerScrim
 import io.github.aedev.flow.ui.theme.PlayerScrimContent
 import io.github.aedev.flow.ui.theme.PlayerScrimPanel
@@ -56,7 +61,10 @@ import java.util.Locale
  * zoom read-out, a premiere countdown and the playback error card.
  */
 @Composable
-internal fun BoxScope.VideoStageOverlays(session: VideoPlayerStageSession) {
+internal fun BoxScope.VideoStageOverlays(
+    session: VideoPlayerStageSession,
+    videoAspectRatio: Float,
+) {
     val screenState = session.screenState
     val playerUiState = session.uiState
     val video = session.video
@@ -181,11 +189,35 @@ internal fun BoxScope.VideoStageOverlays(session: VideoPlayerStageSession) {
         }
     }
 
-    // The live transcription caption: above the video, outside the pinch transform, gated by the
-    // Custom Features toggle. Nothing renders while it is off or no cue is being spoken.
+    // Custom Features: tappable captions in the built-in subtitle style, our own expandable
+    // transcript drawer, and the AI dictionary popup. Captions and drawer are gated by the
+    // transcription toggle; the popup shows only while a definition is up. All sit above the video,
+    // outside the pinch transform.
     val liveTranscription by playerViewModel.liveTranscriptionEngine.state.collectAsStateWithLifecycle()
     val liveTranscriptionEnabled by playerViewModel.transcriptionEnabled.collectAsStateWithLifecycle()
+    val dictionaryViewModel: DictionaryViewModel = hiltViewModel(session.activity)
+    val dictionaryState by dictionaryViewModel.state.collectAsStateWithLifecycle()
     if (liveTranscriptionEnabled) {
-        LiveTranscriptionOverlay(state = liveTranscription)
+        val subtitleStyle = screenState.subtitleStyle
+        val configuration = LocalConfiguration.current
+        val isVertical = configuration.screenHeightDp > configuration.screenWidthDp
+        TappableCaptionOverlay(
+            state = liveTranscription,
+            style = subtitleStyle,
+            bottomPadding = subtitleStyle.bottomPaddingFor(screenState.isFullscreen, isVertical),
+            videoAspectRatio = videoAspectRatio,
+            resizeMode = screenState.resizeModeOnScreen,
+            onWordTapped = dictionaryViewModel::onWordTapped,
+        )
+        LiveTranscriptDrawer(
+            state = liveTranscription,
+            onWordTapped = dictionaryViewModel::onWordTapped,
+        )
     }
+    WordDefinitionPopup(
+        state = dictionaryState,
+        onWordTapped = dictionaryViewModel::onWordTapped,
+        onGoBack = dictionaryViewModel::goBack,
+        onDismiss = dictionaryViewModel::dismiss,
+    )
 }

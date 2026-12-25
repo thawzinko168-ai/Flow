@@ -1,6 +1,7 @@
 package io.github.aedev.flow.data.customfeatures
 
 import android.util.Log
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
@@ -101,6 +102,8 @@ class NvidiaApi
                             else -> DefinitionResult.HttpError(response.code, parseDetail(response))
                         }
                     }
+                } catch (error: CancellationException) {
+                    throw error
                 } catch (error: Exception) {
                     DefinitionResult.NetworkError(error.message ?: error.javaClass.simpleName)
                 }
@@ -114,13 +117,32 @@ class NvidiaApi
                     ?: return DefinitionResult.HttpError(response.code, "unreadable response body")
             val choice = parsed.choices.firstOrNull()
             val content = choice?.message?.content?.takeIf { it.isNotBlank() }
-            return if (content != null) {
-                DefinitionResult.Success(content)
-            } else {
+            if (content == null) {
                 // T1: reasoning models burn tokens on reasoning_content; content stays null on a
                 // truncated answer, so this is not a success.
-                DefinitionResult.EmptyContent(choice?.finishReason)
+                return DefinitionResult.EmptyContent(choice?.finishReason)
             }
+            var cleaned = content.trim()
+            if (cleaned.startsWith("```json")) {
+                cleaned = cleaned.removePrefix("```json").trimStart()
+            } else if (cleaned.startsWith("```")) {
+                cleaned = cleaned.removePrefix("```").trimStart()
+            }
+            if (cleaned.endsWith("```")) {
+                cleaned = cleaned.removeSuffix("```").trimEnd()
+            }
+            val dto =
+                runCatching { json.decodeFromString<DefinitionDto>(cleaned) }.getOrNull()
+                    ?: return DefinitionResult.MalformedResponse(content)
+            return DefinitionResult.Success(
+                WordDefinition(
+                    word = dto.word,
+                    frequency = dto.frequency,
+                    partOfSpeech = dto.partOfSpeech,
+                    wordMeaning = dto.wordMeaning,
+                    sentenceMeaning = dto.sentenceMeaning,
+                ),
+            )
         }
 
         private fun parseDetail(response: Response): String? =
@@ -145,16 +167,24 @@ class NvidiaApi
         private fun prompt(
             word: String,
             sentence: String?,
-        ): String =
-            if (sentence.isNullOrBlank()) {
-                "You are a dictionary. Define the word \"$word\". " +
-                    "If no sentence is given, define the word on its own. " +
-                    "Reply with a single short definition (1-2 sentences, plain text, no preamble, no markdown)."
-            } else {
-                "You are a dictionary. Define the word \"$word\" as it is used in the sentence: \"$sentence\". " +
-                    "If no sentence is given, define the word on its own. " +
-                    "Reply with a single short definition (1-2 sentences, plain text, no preamble, no markdown)."
-            }
+        ): String {
+            val context =
+                if (sentence.isNullOrBlank()) {
+                    "Define the word \"$word\" on its own."
+                } else {
+                    "For the word \"$word\" as used in this sentence: \"$sentence\","
+                }
+            return "You are a dictionary. $context respond with ONLY a valid JSON object " +
+                "(no markdown, no code fences, no preamble) with exactly these keys: " +
+                "\"word\" = the word itself; " +
+                "\"frequency\" = a rough frequency band in everyday English " +
+                "(e.g. \"very common\", \"common\", \"uncommon\", \"rare\"); " +
+                "\"partOfSpeech\" = the part of speech in this sentence " +
+                "(e.g. \"noun\", \"verb\", \"adjective\", \"adverb\"); " +
+                "\"wordMeaning\" = what the word means in this context, one short sentence; " +
+                "\"sentenceMeaning\" = what the whole sentence means, one short sentence " +
+                "(or a short generic gloss if no sentence was given)."
+        }
     }
 
 @Serializable
@@ -202,6 +232,15 @@ private data class ErrorResponse(
     val detail: String? = null,
 )
 
+@Serializable
+private data class DefinitionDto(
+    val word: String = "",
+    val frequency: String = "",
+    val partOfSpeech: String = "",
+    val wordMeaning: String = "",
+    val sentenceMeaning: String = "",
+)
+
 /** One model the user can see, flattened from the models list. */
 data class NvidiaModel(
     val id: String,
@@ -211,7 +250,11 @@ data class NvidiaModel(
 /** The outcomes of a definition request; every branch is a distinct, honest result. */
 sealed interface DefinitionResult {
     data class Success(
-        val text: String,
+        val definition: WordDefinition,
+    ) : DefinitionResult
+
+    data class MalformedResponse(
+        val raw: String?,
     ) : DefinitionResult
 
     data class Unauthorized(
