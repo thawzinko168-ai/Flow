@@ -110,7 +110,8 @@ class VideoPlayerViewModel
             playerPreferences.aiListReportEnabled.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 
         /** The Custom Features live-transcription toggle; the player effect gates everything on it. */
-        val transcriptionEnabled: Flow<Boolean> = customFeaturesStore.transcriptionEnabled
+        val transcriptionEnabled: StateFlow<Boolean> =
+            customFeaturesStore.transcriptionEnabled.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 
         /** The caption cues of one live-transcription track; suspends off the main thread inside. */
         internal suspend fun liveTranscriptionCues(trackUrl: String): List<TranscriptCue> = transcriptRepository.cues(trackUrl)
