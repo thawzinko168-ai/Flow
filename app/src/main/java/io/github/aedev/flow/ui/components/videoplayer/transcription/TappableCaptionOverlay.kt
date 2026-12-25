@@ -106,13 +106,16 @@ private fun CaptionText(
     val shape = RoundedCornerShape(style.cornerRadius.dp)
     val boxShape =
         when (style.boxShape) {
-            SubtitleBoxShape.BOX ->
+            SubtitleBoxShape.BOX -> {
                 Modifier
                     .clip(shape)
                     .background(style.backgroundColor)
                     .border(style.borderWidth.dp, style.borderColor, shape)
-            SubtitleBoxShape.LINES ->
+            }
+
+            SubtitleBoxShape.LINES -> {
                 Modifier.background(style.backgroundColor)
+            }
         }
     val shadow =
         if (style.edgeType == SubtitleEdgeType.DROP_SHADOW) {
@@ -183,7 +186,8 @@ private fun tappedWord(
     offset: Int,
 ): String? {
     val index =
-        annotation.getStringAnnotations(WORD_ANNOTATION_TAG, offset, offset)
+        annotation
+            .getStringAnnotations(WORD_ANNOTATION_TAG, offset, offset)
             .firstOrNull()
             ?.item
             ?.toIntOrNull()

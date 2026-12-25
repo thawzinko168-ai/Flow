@@ -101,14 +101,21 @@ fun WordDefinitionPopup(
                         onDismiss = onDismiss,
                     )
                     when {
-                        state.error != null -> ErrorMessage(state.error)
-                        current == null && state.isLoading -> LoadingRow()
-                        current != null ->
+                        state.error != null -> {
+                            ErrorMessage(state.error)
+                        }
+
+                        current == null && state.isLoading -> {
+                            LoadingRow()
+                        }
+
+                        current != null -> {
                             DefinitionBody(
                                 definition = current,
                                 sentence = state.currentSentence,
                                 onWordTapped = onWordTapped,
                             )
+                        }
                     }
                 }
             }
@@ -297,7 +304,8 @@ private fun tappedWord(
     offset: Int,
 ): String? {
     val index =
-        annotation.getStringAnnotations(WORD_ANNOTATION_TAG, offset, offset)
+        annotation
+            .getStringAnnotations(WORD_ANNOTATION_TAG, offset, offset)
             .firstOrNull()
             ?.item
             ?.toIntOrNull()
