@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import io.github.aedev.flow.data.customfeatures.CustomFeaturesStore
 import io.github.aedev.flow.data.engagement.FeedInvalidationBus
 import io.github.aedev.flow.data.engagement.FeedbackUndo
 import io.github.aedev.flow.data.engagement.HiddenPositions
@@ -19,7 +20,9 @@ import io.github.aedev.flow.data.profile.BeforeProfileSwitch
 import io.github.aedev.flow.data.repository.PlaylistQueueSources
 import io.github.aedev.flow.data.repository.SponsorBlockRepository
 import io.github.aedev.flow.data.repository.YouTubeRepository
+import io.github.aedev.flow.data.transcript.TranscriptCue
 import io.github.aedev.flow.data.transcript.TranscriptRepository
+import io.github.aedev.flow.data.transcript.live.LiveTranscriptionEngine
 import io.github.aedev.flow.data.video.AutoDownloadTrigger
 import io.github.aedev.flow.data.video.VideoDownloadManager
 import io.github.aedev.flow.data.video.VideoQueueStore
@@ -90,6 +93,8 @@ class VideoPlayerViewModel
         private val resetYouTubeSession: ResetYouTubeSession,
         private val feedback: VideoFeedbackUseCase,
         private val externalPlayer: ExternalPlayerHandoff,
+        val liveTranscriptionEngine: LiveTranscriptionEngine,
+        private val customFeaturesStore: CustomFeaturesStore,
         @NetworkIoDispatcher private val networkDispatcher: CoroutineDispatcher,
         @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
     ) : ViewModel() {
@@ -103,6 +108,12 @@ class VideoPlayerViewModel
 
         val aiReportEnabled: StateFlow<Boolean> =
             playerPreferences.aiListReportEnabled.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+
+        /** The Custom Features live-transcription toggle; the player effect gates everything on it. */
+        val transcriptionEnabled: Flow<Boolean> = customFeaturesStore.transcriptionEnabled
+
+        /** The caption cues of one live-transcription track; suspends off the main thread inside. */
+        internal suspend fun liveTranscriptionCues(trackUrl: String): List<TranscriptCue> = transcriptRepository.cues(trackUrl)
 
         fun saveVideoNote(
             videoId: String,

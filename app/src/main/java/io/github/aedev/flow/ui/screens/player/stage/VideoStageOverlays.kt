@@ -37,11 +37,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.aedev.flow.R
 import io.github.aedev.flow.ui.components.videoplayer.UpcomingVideoOverlay
 import io.github.aedev.flow.ui.components.videoplayer.overlay.PaidPromotionChip
 import io.github.aedev.flow.ui.components.videoplayer.overlay.PlayerGestureOverlays
 import io.github.aedev.flow.ui.components.videoplayer.overlay.cutoutTopInset
+import io.github.aedev.flow.ui.components.videoplayer.transcription.LiveTranscriptionOverlay
 import io.github.aedev.flow.ui.theme.PlayerScrim
 import io.github.aedev.flow.ui.theme.PlayerScrimContent
 import io.github.aedev.flow.ui.theme.PlayerScrimPanel
@@ -177,5 +179,13 @@ internal fun BoxScope.VideoStageOverlays(session: VideoPlayerStageSession) {
                 }
             }
         }
+    }
+
+    // The live transcription caption: above the video, outside the pinch transform, gated by the
+    // Custom Features toggle. Nothing renders while it is off or no cue is being spoken.
+    val liveTranscription by playerViewModel.liveTranscriptionEngine.state.collectAsStateWithLifecycle()
+    val liveTranscriptionEnabled by playerViewModel.transcriptionEnabled.collectAsStateWithLifecycle()
+    if (liveTranscriptionEnabled) {
+        LiveTranscriptionOverlay(state = liveTranscription)
     }
 }

@@ -233,6 +233,17 @@ fun VideoPlayerHost(
                 (screenState.showControls || !screenState.isFullscreen),
     )
 
+    val liveTranscriptionEnabled by playerViewModel.transcriptionEnabled.collectAsStateWithLifecycle()
+    LiveTranscriptionEffect(
+        videoId = video.id,
+        playerState = playerState,
+        screenState = screenState,
+        prefs = prefs,
+        engine = playerViewModel.liveTranscriptionEngine,
+        viewModel = playerViewModel,
+        enabled = liveTranscriptionEnabled,
+    )
+
     PlaybackRefocusEffect(
         screenState = screenState,
         lifecycleOwner = lifecycleOwner,
