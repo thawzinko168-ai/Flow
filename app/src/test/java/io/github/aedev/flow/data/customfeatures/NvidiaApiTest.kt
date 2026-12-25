@@ -22,7 +22,7 @@ import java.io.IOException
 
 class NvidiaApiTest {
     private val httpClient = mockk<OkHttpClient>()
-    private val call = mockk<Call>()
+    private val mockedCall = mockk<Call>()
     private val api = NvidiaApi(httpClient)
 
     @Before
@@ -53,8 +53,8 @@ class NvidiaApiTest {
         code: Int,
         body: String,
     ) {
-        every { httpClient.newCall(any<Request>()) } returns call
-        every { call.execute() } returns response(code, body)
+        every { httpClient.newCall(any<Request>()) } returns mockedCall
+        every { mockedCall.execute() } returns response(code, body)
     }
 
     private fun requestBodyOf(request: Request): String {
@@ -173,10 +173,10 @@ class NvidiaApiTest {
         runTest {
             val captured = mutableListOf<Request>()
             every { httpClient.newCall(any<Request>()) } answers {
-                captured += firstArg()
-                call
+                captured += firstArg<Request>()
+                mockedCall
             }
-            every { call.execute() } returns
+            every { mockedCall.execute() } returns
                 response(
                     200,
                     """{"choices":[{"message":{"content":"ok"},"finish_reason":"stop"}]}""",
